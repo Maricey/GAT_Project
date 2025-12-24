@@ -288,7 +288,7 @@ def run_one_training(trial, device, train_dataset, test_dataset):
 
             scheduler.step()
 
-        mlflow.log_metrics({"best_value": best_value, "best_epoch": best_epoch})
+        mlflow.log_metric("best_value", best_value)
 
         print(f"{'=' * 70}")
         print(f"Trial {trial.number} Completed | Best: {best_value:.4f} @ epoch {best_epoch}")
