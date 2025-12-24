@@ -28,10 +28,7 @@ from config_optuna import SIGNATURE, TrainingConfig, MLflowConfig, DataConfig
 
 # 训练函数定义（放在顶层）
 def train_one_epoch(epoch, model, train_loader, optimizer, loss_fn, device, scaler):
-    all_preds = []
-    all_labels = []
     running_loss = 0.0
-    step = 0
 
     for batch in tqdm(train_loader, desc=f"Epoch {epoch:3d}", ncols=80, leave=True):
         batch = batch.to(device, non_blocking=True)
@@ -46,11 +43,8 @@ def train_one_epoch(epoch, model, train_loader, optimizer, loss_fn, device, scal
         scaler.update()
 
         running_loss += loss.item()
-        step += 1
-        all_preds.append(np.rint(torch.sigmoid(pred).cpu().detach().numpy()))
-        all_labels.append(batch.y.cpu().detach().numpy())
 
-    return running_loss / step
+    return running_loss / len(train_loader)
 
 
 def test(epoch, model, test_loader, loss_fn, device):
