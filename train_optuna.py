@@ -30,8 +30,7 @@ import optuna
 
 from config_optuna import (
     HYPERPARAMETERS, SIGNATURE,
-    TrainingConfig, PruningConfig, OptunaConfig, MLflowConfig, DataConfig,
-    is_categorical_param, is_continuous_param, print_config
+    TrainingConfig, PruningConfig, OptunaConfig, MLflowConfig, DataConfig
 )
 
 # 全局缓存数据集（只加载一次）
@@ -90,7 +89,7 @@ def create_pruner():
 
 def suggest_hyperparameter(trial, param_name, param_range):
     """建议超参数值"""
-    if is_categorical_param(param_name):
+    if isinstance(param_range, list):
         return trial.suggest_categorical(param_name, param_range)
     else:
         min_val, max_val = param_range
@@ -300,7 +299,6 @@ def run_one_training(trial, device, train_dataset, test_dataset):
 
 
 if __name__ == "__main__":
-    print_config()
     device = setup_device()
 
     # 先加载数据集（只加载一次）

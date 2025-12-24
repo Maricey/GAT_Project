@@ -47,7 +47,7 @@ class TrainingConfig:
     USE_AMP = True  # 自动混合精度
 
     # 日志频率
-    PRINT_EVERY = 10  # 每10个epoch打印一次
+    PRINT_EVERY = 30  # 每10个epoch打印一次
 
 
 # ==================== 剪枝配置 ====================
@@ -109,7 +109,7 @@ class OptunaConfig:
 
 class MLflowConfig:
     TRACKING_URI = "http://localhost:5000"
-    EXPERIMENT_NAME = "GNN-HIV-Optuna-v3"
+    EXPERIMENT_NAME = "GNN-HIV-Optuna"
 
 
 # ==================== 数据配置 ====================
@@ -132,44 +132,3 @@ input_schema = Schema([
 output_schema = Schema([TensorSpec(np.dtype(np.float32), (-1, 1))])
 
 SIGNATURE = ModelSignature(inputs=input_schema, outputs=output_schema)
-
-
-# ==================== 工具函数 ====================
-
-def is_categorical_param(param_name):
-    """判断是否为类别参数"""
-    return isinstance(HYPERPARAMETERS[param_name], list)
-
-
-def is_continuous_param(param_name):
-    """判断是否为连续参数"""
-    return isinstance(HYPERPARAMETERS[param_name], tuple)
-
-
-def print_config():
-    """打印配置信息"""
-    print("\n" + "=" * 70)
-    print("配置信息")
-    print("=" * 70)
-
-    print("\n[训练配置]")
-    print(f"  最大轮数: {TrainingConfig.MAX_EPOCHS}")
-    print(f"  Early Stopping: {TrainingConfig.EARLY_STOPPING_PATIENCE} epochs")
-    print(f"  混合精度: {TrainingConfig.USE_AMP}")
-
-    print("\n[剪枝配置]")
-    print(f"  启用: {PruningConfig.ENABLE_PRUNING}")
-    if PruningConfig.ENABLE_PRUNING:
-        print(f"  策略: {PruningConfig.PRUNER_TYPE}")
-        print(f"  指标: {PruningConfig.PRUNING_METRIC}")
-        print(f"  频率: 每 {PruningConfig.PRUNING_INTERVAL} epoch")
-
-    print("\n[Optuna配置]")
-    print(f"  试验次数: {OptunaConfig.NUM_TRIALS}")
-    print(f"  优化方向: {OptunaConfig.DIRECTION}")
-
-    print("\n[MLflow配置]")
-    print(f"  URI: {MLflowConfig.TRACKING_URI}")
-    print(f"  实验: {MLflowConfig.EXPERIMENT_NAME}")
-
-    print("=" * 70 + "\n")
