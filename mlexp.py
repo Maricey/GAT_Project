@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """
-MLflow Experiment Manager
+MLflow Experiment Manager (mlexp)
 专业的 MLflow 实验管理工具
 
 使用方法:
-    python mlflow_manager.py list                    # 列出所有实验
-    python mlflow_manager.py info <experiment_name>  # 查看实验详情
-    python mlflow_manager.py delete <experiment_name> # 永久删除实验
-    python mlflow_manager.py restore <experiment_name> # 恢复已删除的实验
+    python mlexp.py list                    # 列出所有实验
+    python mlexp.py info <experiment_name>  # 查看实验详情
+    python mlexp.py delete <experiment_name> # 永久删除实验
+    python mlexp.py restore <experiment_name> # 恢复已删除的实验
 """
 
 import sqlite3
