@@ -23,7 +23,7 @@ from dataset_featurizer import MoleculeDataset
 from model import GNN
 import mlflow
 import mlflow.pytorch
-from config import SIGNATURE
+from config_optuna import SIGNATURE, TrainingConfig, MLflowConfig, DataConfig
 
 
 # 训练函数定义（放在顶层）
@@ -84,8 +84,8 @@ def test(epoch, model, test_loader, loss_fn, device):
 # ← 关键：所有主要代码放在这里
 if __name__ == '__main__':
     # 设置 MLflow
-    mlflow.set_tracking_uri("http://localhost:5000")
-    mlflow.set_experiment("GNN-HIV-Optuna-v2")
+    mlflow.set_tracking_uri(MLflowConfig.TRACKING_URI)
+    mlflow.set_experiment(MLflowConfig.EXPERIMENT_NAME)
 
     # 从 MLflow 获取最佳运行的参数
     client = mlflow.tracking.MlflowClient()
@@ -138,14 +138,20 @@ if __name__ == '__main__':
 
         # 加载数据
         print("\n1. 加载数据...")
-        train_dataset = MoleculeDataset(root="data/", filename="HIV_train_oversampled.csv")
-        test_dataset = MoleculeDataset(root="data/", filename="HIV_test.csv", test=True)
+        train_dataset = MoleculeDataset(root=DataConfig.DATA_ROOT, filename=DataConfig.TRAIN_FILE)
+        test_dataset = MoleculeDataset(root=DataConfig.DATA_ROOT, filename=DataConfig.TEST_FILE, test=True)
         params["model_edge_dim"] = train_dataset[0].edge_attr.shape[1]
 
         train_loader = DataLoader(train_dataset, batch_size=params["batch_size"], shuffle=True,
-                                  num_workers=2, pin_memory=True, persistent_workers=True, prefetch_factor=2)
+                                  num_workers=TrainingConfig.NUM_WORKERS, 
+                                  pin_memory=TrainingConfig.PIN_MEMORY, 
+                                  persistent_workers=TrainingConfig.PERSISTENT_WORKERS, 
+                                  prefetch_factor=TrainingConfig.PREFETCH_FACTOR)
         test_loader = DataLoader(test_dataset, batch_size=params["batch_size"], shuffle=False,
-                                 num_workers=2, pin_memory=True, persistent_workers=True, prefetch_factor=2)
+                                 num_workers=TrainingConfig.NUM_WORKERS, 
+                                 pin_memory=TrainingConfig.PIN_MEMORY, 
+                                 persistent_workers=TrainingConfig.PERSISTENT_WORKERS, 
+                                 prefetch_factor=TrainingConfig.PREFETCH_FACTOR)
 
         print(f"   训练集: {len(train_dataset)} 样本")
         print(f"   测试集: {len(test_dataset)} 样本")
@@ -173,8 +179,8 @@ if __name__ == '__main__':
         best_epoch = 0
         early_stopping_counter = 0
 
-        for epoch in range(300):
-            if early_stopping_counter > 10:
+        for epoch in range(TrainingConfig.MAX_EPOCHS):
+            if early_stopping_counter > TrainingConfig.EARLY_STOPPING_PATIENCE:
                 print(f"\nEarly stopping at epoch {epoch}")
                 break
 
