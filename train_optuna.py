@@ -57,7 +57,7 @@ def setup_device():
 
 
 def load_datasets():
-    """加载并缓存数据集（只加载一次）"""
+    """加载并缓存数据集"""
     global _TRAIN_DATASET, _TEST_DATASET
 
     if _TRAIN_DATASET is None:
@@ -301,10 +301,23 @@ def run_one_training(trial, device, train_dataset, test_dataset):
 if __name__ == "__main__":
     device = setup_device()
 
-    # 先加载数据集（只加载一次）
+    # 先加载数据集
     train_dataset, test_dataset = load_datasets()
 
     mlflow.set_tracking_uri(MLflowConfig.TRACKING_URI)
+    
+    # 处理被删除的实验
+    from mlflow.tracking import MlflowClient
+    client = MlflowClient()
+    
+    try:
+        exp = client.get_experiment_by_name(MLflowConfig.EXPERIMENT_NAME)
+        if exp and exp.lifecycle_stage == "deleted":
+            print(f"Restoring deleted experiment: {MLflowConfig.EXPERIMENT_NAME}")
+            client.restore_experiment(exp.experiment_id)
+    except:
+        pass
+    
     mlflow.set_experiment(MLflowConfig.EXPERIMENT_NAME)
 
     with mlflow.start_run(run_name="Optuna_HPO") as parent_run:
@@ -321,7 +334,7 @@ if __name__ == "__main__":
             pruner=create_pruner()
         )
 
-        # 优化（传入已加载的数据集）
+        # 优化
         study.optimize(
             lambda trial: run_one_training(trial, device, train_dataset, test_dataset),
             n_trials=OptunaConfig.NUM_TRIALS,
